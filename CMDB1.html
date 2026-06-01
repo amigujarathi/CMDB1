@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CMDB Decoded — Chapter 1: Why CMDB?</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #1E1B4B;
+    --cyan: #06B6D4;
+    --amber: #F59E0B;
+    --emerald: #10B981;
+    --coral: #EF4444;
+  }
+  * { font-family: 'Inter', sans-serif; }
+  h1, h2, h3, .heading { font-family: 'Space Grotesk', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  body {
+    background: linear-gradient(135deg, #0F0F1A 0%, #1E1B4B 50%, #0F0F1A 100%);
+    background-attachment: fixed;
+    color: #F5F5F7;
+    overflow: hidden;
+  }
+
+  /* Animated background grid */
+  .bg-grid::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(6,182,212,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6,182,212,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+    animation: float 20s ease-in-out infinite;
+  }
+  .orb-1 { width: 400px; height: 400px; background: #06B6D4; top: -100px; left: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: #F59E0B; bottom: -50px; right: -50px; animation-delay: -5s; }
+  .orb-3 { width: 250px; height: 250px; background: #8B5CF6; top: 50%; left: 60%; animation-delay: -10s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(50px,-30px) scale(1.1); }
+    66% { transform: translate(-30px,40px) scale(0.95); }
+  }
+
+  /* Glass card */
+  .glass {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+  }
+
+  /* Slide transitions */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .slide.prev {
+    transform: translateX(-50px);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #06B6D4 0%, #F59E0B 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-text-2 {
+    background: linear-gradient(135deg, #06B6D4 0%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Hook style */
+  .hook {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #06B6D4, #F59E0B);
+    transition: width 0.4s ease;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #06B6D4, #0891B2);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(6,182,212,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(6,182,212,0.5); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    width: 360px;
+    background: rgba(15,15,26,0.95);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+    z-index: 50;
+    overflow-y: auto;
+    padding: 2rem 1.5rem;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-item {
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    color: rgba(255,255,255,0.7);
+    border-left: 3px solid transparent;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.05); color: white; }
+  .sidebar-item.current {
+    background: rgba(6,182,212,0.15);
+    color: white;
+    border-left-color: #06B6D4;
+  }
+  .sidebar-section {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(245,158,11,0.8);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    padding-left: 0.5rem;
+    font-weight: 600;
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-cyan { background: rgba(6,182,212,0.15); color: #06B6D4; border: 1px solid rgba(6,182,212,0.3); }
+  .badge-amber { background: rgba(245,158,11,0.15); color: #F59E0B; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-emerald { background: rgba(16,185,129,0.15); color: #10B981; border: 1px solid rgba(16,185,129,0.3); }
+  .badge-coral { background: rgba(239,68,68,0.15); color: #EF4444; border: 1px solid rgba(239,68,68,0.3); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: #A78BFA; border: 1px solid rgba(139,92,246,0.3); }
+
+  /* Concept cards */
+  .concept-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+  }
+  .concept-card:hover {
+    background: rgba(255,255,255,0.07);
+    transform: translateY(-3px);
+    border-color: rgba(6,182,212,0.3);
+  }
+
+  /* Analogy box */
+  .analogy-box {
+    background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(139,92,246,0.1));
+    border-left: 4px solid #06B6D4;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    margin: 1rem 0;
+  }
+
+  /* Takeaway box */
+  .takeaway-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.05));
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    margin-top: 1rem;
+  }
+
+  /* Pulse */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(6,182,212,0.4); }
+    50% { box-shadow: 0 0 0 15px rgba(6,182,212,0); }
+  }
+  .pulse { animation: pulse-glow 2s infinite; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  ::-webkit-scrollbar-thumb { background: rgba(6,182,212,0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(6,182,212,0.5); }
+
+  /* Table styles */
+  .scope-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .scope-table th, .scope-table td {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.875rem;
+  }
+  .scope-table th {
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .scope-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .scope-yes { color: #10B981; font-weight: 600; }
+  .scope-sel { color: #F59E0B; font-weight: 600; }
+  .scope-opt { color: rgba(255,255,255,0.5); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active .anim-1 { animation: fadeUp 0.6s ease 0.1s both; }
+  .slide.active .anim-2 { animation: fadeUp 0.6s ease 0.25s both; }
+  .slide.active .anim-3 { animation: fadeUp 0.6s ease 0.4s both; }
+  .slide.active .anim-4 { animation: fadeUp 0.6s ease 0.55s both; }
+  .slide.active .anim-5 { animation: fadeUp 0.6s ease 0.7s both; }
+
+  /* Solar system orbit */
+  @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .skyline {
+    background-image: linear-gradient(180deg, transparent 60%, rgba(6,182,212,0.1) 100%);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .hook { font-size: 1.75rem; }
+    .sidebar { width: 90%; }
+  }
+</style>
+</head>
+<body class="bg-grid">
+
+<!-- Floating orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Top Bar -->
+<div class="fixed top-0 left-0 right-0 z-40 px-6 py-4 flex items-center justify-between" style="background: rgba(15,15,26,0.6); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="flex items-center gap-4">
+    <button onclick="toggleSidebar()" class="text-white hover:text-cyan-400 transition">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg,#06B6D4,#F59E0B);">
+        <span class="font-bold text-white text-sm">C</span>
+      </div>
+      <div>
+        <div class="text-sm font-bold heading">CMDB Decoded</div>
+        <div class="text-[10px] text-cyan-400 uppercase tracking-wider">Chapter 1 · Why CMDB?</div>
+      </div>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="text-xs text-white/60 mono"><span id="currentSlide">1</span> / <span id="totalSlides">36</span></span>
+    <button onclick="prevSlide()" class="btn-secondary text-sm">← Prev</button>
+    <button onclick="nextSlide()" class="btn-primary text-sm">Next →</button>
+  </div>
+</div>
+
+<!-- Progress Bar -->
+<div class="fixed top-[68px] left-0 right-0 z-30 h-[3px]" style="background: rgba(255,255,255,0.05);">
+  <div class="progress-bar" id="progressBar" style="width: 2.7%"></div>
+</div>
+
+<!-- Section Badge -->
+<div class="fixed top-[84px] left-1/2 -translate-x-1/2 z-30">
+  <div class="badge badge-cyan" id="sectionBadge">Intro</div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="flex items-center justify-between mb-6">
+    <h3 class="font-bold heading text-lg">📚 Chapter Map</h3>
+    <button onclick="toggleSidebar()" class="text-white/60 hover:text-white">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="sidebarContent"></div>
+</div>
+
+<!-- Slides Container -->
+<div class="relative w-full" style="height: 100vh; padding-top: 110px; padding-bottom: 20px;">
+  <div class="relative w-full h-full max-w-7xl mx-auto" id="slidesContainer">
+
+    <!-- ============= SLIDE 1: Welcome ============= -->
+    <div class="slide active" data-section="Intro">
+      <div class="text-center max-w-5xl mx-auto">
+        <div class="anim-1 mb-6">
+          <span class="badge badge-cyan pulse">🎬 The Journey Begins</span>
+        </div>
+        <h1 class="hook anim-2 mb-6">
+          Welcome to the <span class="gradient-text">CMDB Story</span>
+        </h1>
+        <p class="anim-3 text-xl text-white/70 mb-10 italic">
+          "Every great ServiceNow story begins with a confused developer staring at a CMDB."
+        </p>
+        <div class="anim-4 glass p-8 max-w-2xl mx-auto">
+          <div class="flex items-center gap-6">
+            <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl" style="background: linear-gradient(135deg,#06B6D4,#8B5CF6);">
+              👨‍💻
+            </div>
+            <div class="text-left">
+              <div class="text-xs text-cyan-400 uppercase tracking-wider mb-1">Meet Our Hero</div>
+              <div class="text-2xl font-bold heading mb-1">Alex</div>
+              <div class="text-sm text-white/70">A ServiceNow developer who just inherited a broken CMDB and was told: <em>"Fix it."</em></div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway-box anim-5 max-w-2xl mx-auto">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">You're not alone. Every CMDB journey starts with a mess. Let's clean it up — together.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 2: What is CMDB ============= -->
+    <div class="slide" data-section="Intro">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-cyan">📖 The Basics</span></div>
+        <h1 class="hook anim-2 mb-6">What Is a CMDB, <span class="gradient-text">Really?</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"Imagine LEGO blocks, but for your company's IT."</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4">
+          <div class="concept-card">
+            <div class="text-3xl mb-2">🧱</div>
+            <div class="font-bold heading text-lg mb-1">The LEGO Box</div>
+            <p class="text-sm text-white/70">A giant box where every block = something in your IT world. Servers, laptops, apps, databases. And the instructions tell you which blocks connect to which.</p>
+          </div>
+          <div class="concept-card">
+            <div class="text-3xl mb-2">📱</div>
+            <div class="font-bold heading text-lg mb-1">Facebook for IT</div>
+            <p class="text-sm text-white/70">Every server has a profile. Every app has friends (relationships). Every laptop belongs to a person (owner). It's the social network of your technology.</p>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">CMDB is like the <span class="mono text-amber-400">sys_user</span> table — except for <em>IT things</em>. Almost every other module references it.</span>
+        </div>
+
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">CMDB = a map of all your IT "things" and how they're connected.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 3: The Problem ============= -->
+    <div class="slide" data-section="Act 1 — The Problem">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-coral">🎬 Act 1 · The Problem</span></div>
+        <h1 class="hook anim-2 mb-6">Why Alex Is <span class="text-red-400">Frustrated</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"A broken CMDB is like Google Maps with no street names."</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4 mb-6">
+          <div class="concept-card border-red-500/30">
+            <div class="text-xs text-red-400 uppercase font-semibold mb-3">❌ The Broken Reality</div>
+            <ul class="space-y-2 text-sm text-white/80">
+              <li>• 200,000 CIs, 50% duplicates</li>
+              <li>• No owners on half the records</li>
+              <li>• Broken relationships everywhere</li>
+              <li>• "Server123 supports App456" — but App456 doesn't exist</li>
+              <li>• Two servers with the same name</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="text-xs text-cyan-400 uppercase font-semibold mb-3">🔍 Why It Happened</div>
+            <ul class="space-y-2 text-sm text-white/80">
+              <li>• Nobody planned it properly</li>
+              <li>• Became a "dumping ground"</li>
+              <li>• Wrong people, no training</li>
+              <li>• Leadership didn't prioritize it</li>
+              <li>• Tool first, strategy never</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">It's like inheriting a codebase with no comments, no docs, and 17 versions of the same function. You can technically use it… but you'll cry.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">A bad CMDB doesn't just slow you down — it makes ServiceNow itself feel broken. Fix the foundation, everything above it works.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 4: 5 Big Questions ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">🎬 Act 2 · The Challenge</span></div>
+        <h1 class="hook anim-2 mb-4">The 5 Big Questions <span class="gradient-text">Nobody Asked</span></h1>
+        <p class="anim-3 text-lg text-white/70 mb-8 italic">Alex grabs coffee, walks to the whiteboard, and writes 5 questions every CMDB practitioner must answer…</p>
+
+        <div class="grid md:grid-cols-5 gap-3 anim-4">
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-2">⏰</div>
+            <div class="text-xs text-cyan-400 font-semibold mb-1">Q1</div>
+            <div class="text-sm font-semibold heading">When should I get involved?</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-2">🎯</div>
+            <div class="text-xs text-cyan-400 font-semibold mb-1">Q2</div>
+            <div class="text-sm font-semibold heading">Where is the truth?</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-2">🚦</div>
+            <div class="text-xs text-cyan-400 font-semibold mb-1">Q3</div>
+            <div class="text-sm font-semibold heading">What belongs in CMDB?</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-2">🤝</div>
+            <div class="text-xs text-cyan-400 font-semibold mb-1">Q4</div>
+            <div class="text-sm font-semibold heading">Who decides?</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-2">✅</div>
+            <div class="text-xs text-cyan-400 font-semibold mb-1">Q5</div>
+            <div class="text-sm font-semibold heading">How do I know I'm done?</div>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">The real problem isn't the data — it's the questions never asked. Let's tackle them one by one.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 5: Q1 When ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">Question 1 of 5</span></div>
+        <h1 class="hook anim-2 mb-6">When Should I <span class="gradient-text">Get Involved?</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"Showing up late is like joining a soccer game at halftime — already down 3 goals."</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4">
+          <div class="concept-card border-emerald-500/30">
+            <div class="text-emerald-400 font-bold mb-2">✅ EARLY = Strategic Partner</div>
+            <ul class="space-y-1.5 text-sm text-white/80">
+              <li>• Influence scope before bad habits form</li>
+              <li>• Healthy roadmap from Day 1</li>
+              <li>• Trust built with stakeholders</li>
+              <li>• Set the right foundations</li>
+            </ul>
+          </div>
+          <div class="concept-card border-red-500/30">
+            <div class="text-red-400 font-bold mb-2">❌ LATE = Firefighter</div>
+            <ul class="space-y-1.5 text-sm text-white/80">
+              <li>• Stuck doing rework</li>
+              <li>• Endless data cleanup</li>
+              <li>• Blamed for inherited mess</li>
+              <li>• Reactive, not strategic</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">It's like fixing a Flow Designer flow <em>after</em> 6 months in production with 50 bugs. Much easier to design it right on Day 1.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Brought in late? Run a health check first, then frame the work as <span class="mono text-cyan-400">Stabilize → Optimize → Roadmap</span>. Don't blame — just fix.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 6: Q2 Truth ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">Question 2 of 5</span></div>
+        <h1 class="hook anim-2 mb-6">Where Is <span class="gradient-text">The Truth?</span></h1>
+        <p class="anim-3 text-2xl text-cyan-400 mb-8 font-semibold heading">"CMDB is the <u>hub</u>, not the <u>warehouse</u>."</p>
+
+        <div class="anim-4 glass p-6 mb-5">
+          <div class="text-center text-white/80 mb-4">Think of CMDB as an <span class="text-amber-400 font-semibold">✈️ airport</span>:</div>
+          <div class="grid md:grid-cols-3 gap-4 text-sm">
+            <div class="text-center">
+              <div class="text-2xl mb-1">🛬</div>
+              <div class="text-white/80">Planes (data) land from many places: HR, Finance, Cloud, Discovery</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl mb-1">🛂</div>
+              <div class="text-white/80">The airport organizes them, doesn't own them</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl mb-1">🚪</div>
+              <div class="text-white/80">Connects each plane to the right gate (process)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-card anim-5">
+          <div class="font-bold heading mb-2">🌟 Use CSDM as Your North Star</div>
+          <p class="text-sm text-white/80">CMDB owns <strong>infrastructure & service data</strong>. HR owns people. Finance owns money. Document which CI classes are authoritative — and which are just referenced.</p>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Stay in your lane. CMDB reconciles data — it doesn't replace the sources of truth.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 7: Q3 What Belongs ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">Question 3 of 5</span></div>
+        <h1 class="hook anim-2 mb-4">What Belongs <span class="gradient-text">in the CMDB?</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">Use the <strong>Traffic Light Rule</strong> 🚦</p>
+
+        <div class="grid md:grid-cols-3 gap-5 anim-4">
+          <div class="concept-card border-emerald-500/40" style="background: rgba(16,185,129,0.06);">
+            <div class="text-4xl mb-2">🟢</div>
+            <div class="text-emerald-400 font-bold heading mb-2">GREEN — Yes, include</div>
+            <p class="text-xs text-white/70 mb-2">Anything tied to ITSM/ITAM/ITOM/SecOps processes.</p>
+            <div class="text-xs text-white/60 mono">Servers · Apps · Services · Databases · Network Gear</div>
+          </div>
+          <div class="concept-card border-amber-500/40" style="background: rgba(245,158,11,0.06);">
+            <div class="text-4xl mb-2">🟡</div>
+            <div class="text-amber-400 font-bold heading mb-2">YELLOW — Case by case</div>
+            <p class="text-xs text-white/70 mb-2">Include only if a clear process needs it.</p>
+            <div class="text-xs text-white/60 mono">Printers · Peripherals · Storage · Handhelds</div>
+          </div>
+          <div class="concept-card border-red-500/40" style="background: rgba(239,68,68,0.06);">
+            <div class="text-4xl mb-2">🔴</div>
+            <div class="text-red-400 font-bold heading mb-2">RED — Don't include</div>
+            <p class="text-xs text-white/70 mb-2">Doesn't belong anywhere near CMDB.</p>
+            <div class="text-xs text-white/60 mono">Employee birthdays · Snack inventory 🍪</div>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">It's like packing for a 3-day trip. You don't pack your <em>entire wardrobe</em> "just in case."</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Before adding any CI class, ask: <em>"What process will this support?"</em> No answer → don't include it.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 8: Q4 Who Decides ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">Question 4 of 5</span></div>
+        <h1 class="hook anim-2 mb-6">Who Decides — <span class="gradient-text">Business or Tech?</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"Don't hold meetings. Hold <strong>workshops</strong>."</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4 mb-5">
+          <div class="concept-card">
+            <div class="text-3xl mb-2">💼</div>
+            <div class="font-bold heading text-cyan-400 mb-2">Business Cares About</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Uptime</li>
+              <li>• Revenue impact</li>
+              <li>• Customer experience</li>
+              <li>• Compliance & risk</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="text-3xl mb-2">⚙️</div>
+            <div class="font-bold heading text-amber-400 mb-2">Tech Cares About</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• CPU, memory, OS versions</li>
+              <li>• Attributes & relationships</li>
+              <li>• Discovery & integrations</li>
+              <li>• Data freshness</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">It's like when a PO says <em>"make the form prettier"</em> and the developer hears <em>"rewrite the entire UI Builder page."</em> Someone needs to translate.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Use a <strong>RACI chart</strong> — who's Responsible, Accountable, Consulted, Informed. When stuck, ask: <em>"Which option helps business uptime or risk more?"</em></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 9: Q5 Done ============= -->
+    <div class="slide" data-section="Act 2 — The Challenge">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">Question 5 of 5</span></div>
+        <h1 class="hook anim-2 mb-4">How Do I Know <span class="gradient-text">I'm Done?</span></h1>
+        <p class="anim-3 text-2xl text-cyan-400 mb-8 heading">Done ≠ Perfect. <span class="text-amber-400">Done = Useful.</span></p>
+
+        <div class="anim-4 mb-5">
+          <div class="text-center text-sm text-white/70 mb-3 uppercase tracking-wider">Use SMART Goals</div>
+          <div class="grid grid-cols-5 gap-2">
+            <div class="concept-card text-center"><div class="text-2xl font-bold gradient-text">S</div><div class="text-xs text-white/70 mt-1">Specific</div></div>
+            <div class="concept-card text-center"><div class="text-2xl font-bold gradient-text">M</div><div class="text-xs text-white/70 mt-1">Measurable</div></div>
+            <div class="concept-card text-center"><div class="text-2xl font-bold gradient-text">A</div><div class="text-xs text-white/70 mt-1">Achievable</div></div>
+            <div class="concept-card text-center"><div class="text-2xl font-bold gradient-text">R</div><div class="text-xs text-white/70 mt-1">Relevant</div></div>
+            <div class="concept-card text-center"><div class="text-2xl font-bold gradient-text">T</div><div class="text-xs text-white/70 mt-1">Time-bound</div></div>
+          </div>
+        </div>
+
+        <div class="concept-card anim-5 mb-3">
+          <div class="text-xs text-cyan-400 uppercase font-semibold mb-2">Example Goal</div>
+          <p class="text-white/90 italic">"90% of Windows servers discovered, reconciled, and owned by end of Q2."</p>
+        </div>
+
+        <div class="analogy-box">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Like shipping an MVP app — ship the smallest thing that works, then iterate.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Write a one-page <strong>Project Charter</strong>: scope, owners, definition of done. Get everyone to sign it.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 10: Why Bother ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-purple">🎬 Act 3 · Why CMDB?</span></div>
+        <h1 class="hook anim-2 mb-6">Why Even Bother <span class="gradient-text">with CMDB?</span></h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"It's not just a database. It's the <strong>brain</strong> of ServiceNow."</p>
+
+        <div class="anim-4 glass p-8 text-center mb-5">
+          <div class="text-6xl mb-4">🧠</div>
+          <p class="text-lg text-white/90 max-w-3xl mx-auto">
+            CMDB gives a <span class="text-cyan-400 font-semibold">trusted, connected view</span> of your entire technology landscape — enabling ITSM, ITAM, ITOM, and SecOps to make <span class="text-amber-400 font-semibold">accurate, timely decisions</span>.
+          </p>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Imagine writing a Script Include that every other script depends on. If it breaks, <em>everything</em> breaks. CMDB is that Script Include — for the whole platform.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Bad CMDB = Bad ServiceNow. Good CMDB = ServiceNow superpowers.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 11: Pitch to Business ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-purple">The Pitch</span></div>
+        <h1 class="hook anim-2 mb-6">Selling CMDB to <span class="gradient-text">the Business</span> 💼</h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"If you can't explain it to your CFO, you can't fund it."</p>
+
+        <div class="anim-4 glass p-6 mb-5">
+          <div class="text-xs text-cyan-400 uppercase font-semibold mb-3">The Boss Pitch</div>
+          <p class="text-white/90 leading-relaxed">
+            <em>"A good CMDB gives the business <strong>one reliable view</strong> of all our tech and services. It reduces risk, speeds up innovation, strengthens compliance, and ensures every dollar we spend on IT actually delivers measurable value."</em>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3 anim-5">
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">📉</div>
+            <div class="text-xs text-cyan-400 font-semibold">Risk ↓</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">⚡</div>
+            <div class="text-xs text-cyan-400 font-semibold">Speed ↑</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">📋</div>
+            <div class="text-xs text-cyan-400 font-semibold">Compliance ↑</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">💰</div>
+            <div class="text-xs text-cyan-400 font-semibold">Value ↑</div>
+          </div>
+        </div>
+
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Translate tech into <strong>money and risk language</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 12: Pitch to Techies ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-purple">The Pitch</span></div>
+        <h1 class="hook anim-2 mb-6">Selling CMDB to <span class="gradient-text">the Techies</span> ⚙️</h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"If you can't explain it to your sysadmin, you can't operationalize it."</p>
+
+        <div class="anim-4 glass p-6 mb-5">
+          <div class="text-xs text-amber-400 uppercase font-semibold mb-3">The Engineer Pitch</div>
+          <p class="text-white/90 leading-relaxed">
+            <em>"A good CMDB is the <strong>authoritative source</strong> for infrastructure, applications, and service relationships — eliminating silos and duplicate data. This foundation enables ITSM, Asset, ITOM, and SecOps to drive <strong>automation, accurate risk assessment, and faster response</strong>."</em>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3 anim-5">
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">🎯</div>
+            <div class="text-xs text-amber-400 font-semibold">One Truth</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">🚫</div>
+            <div class="text-xs text-amber-400 font-semibold">No Dupes</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">🤖</div>
+            <div class="text-xs text-amber-400 font-semibold">Automation</div>
+          </div>
+          <div class="concept-card text-center">
+            <div class="text-3xl mb-1">⚡</div>
+            <div class="text-xs text-amber-400 font-semibold">Fast Response</div>
+          </div>
+        </div>
+
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Speak their language: <strong>one source of truth, no duplicates, automation-ready</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 13: Solar System ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-purple">The Ecosystem</span></div>
+        <h1 class="hook anim-2 mb-4">CMDB Is the Sun <span class="gradient-text">🌞 Everything Orbits It</span></h1>
+        <p class="anim-3 text-lg text-white/70 mb-6 italic">Every important ServiceNow product depends on CMDB.</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 anim-4">
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🤖</div><div class="text-xs font-semibold">AIOps</div><div class="text-[10px] text-white/50">Root cause + impact</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">💼</div><div class="text-xs font-semibold">ITAM</div><div class="text-[10px] text-white/50">Spend by owner</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🔄</div><div class="text-xs font-semibold">Change/DevOps</div><div class="text-[10px] text-white/50">Risk + detection</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">⚠️</div><div class="text-xs font-semibold">Risk/BC-DR</div><div class="text-[10px] text-white/50">Compliance</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">📦</div><div class="text-xs font-semibold">APM</div><div class="text-[10px] text-white/50">App portfolio</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🛡️</div><div class="text-xs font-semibold">SecOps</div><div class="text-[10px] text-white/50">Threat priority</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🎧</div><div class="text-xs font-semibold">CSM</div><div class="text-[10px] text-white/50">Customer impact</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">☁️</div><div class="text-xs font-semibold">Cloud Transform</div><div class="text-[10px] text-white/50">Cloud spend</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🚨</div><div class="text-xs font-semibold">Incident Mgmt</div><div class="text-[10px] text-white/50">Business impact</div></div>
+          <div class="concept-card text-center"><div class="text-2xl mb-1">🔐</div><div class="text-xs font-semibold">Cert/Firewall</div><div class="text-[10px] text-white/50">Audits & renewals</div></div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Think of CMDB like the <span class="mono text-amber-400">sys_user</span> table — almost every other module references it. Break it, break everything.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">CMDB isn't a side project — it's the <strong>gravity</strong> that holds the ServiceNow universe together.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 14: Magic Question ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-purple">The Magic Question</span></div>
+        <h1 class="hook anim-2 mb-4">"Is this CI part of <span class="gradient-text">a Service?</span>"</h1>
+        <p class="anim-3 text-lg text-white/70 mb-6 italic">One question separates good CMDBs from great ones.</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4">
+          <div class="concept-card border-emerald-500/30">
+            <div class="text-emerald-400 font-bold heading text-lg mb-3">✅ WITH Service-Awareness</div>
+            <ul class="space-y-1 text-sm text-white/80">
+              <li>✓ Clear ownership</li>
+              <li>✓ Known customer impact</li>
+              <li>✓ Faster MTTR</li>
+              <li>✓ Smart CAB approvals</li>
+              <li>✓ Strong compliance posture</li>
+              <li>✓ Optimized spend</li>
+              <li>✓ Accurate incident routing</li>
+            </ul>
+          </div>
+          <div class="concept-card border-red-500/30">
+            <div class="text-red-400 font-bold heading text-lg mb-3">❌ WITHOUT Service-Awareness</div>
+            <ul class="space-y-1 text-sm text-white/80">
+              <li>✗ Unclear ownership</li>
+              <li>✗ Unknown customer impact</li>
+              <li>✗ Extended MTTR</li>
+              <li>✗ Missed CAB approvals</li>
+              <li>✗ Audit risk</li>
+              <li>✗ Uncontrolled overspend</li>
+              <li>✗ Poor incident routing</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Service-awareness is the <strong>#1 outcome</strong> of a good CMDB.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 15: ITSM ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-cyan">Powers ITSM</span></div>
+        <h1 class="hook anim-2 mb-6">CMDB Powers <span class="gradient-text">ITSM</span> 🛠️</h1>
+
+        <div class="grid md:grid-cols-3 gap-4 anim-3">
+          <div class="concept-card"><div class="text-2xl mb-1">🚨</div><div class="font-semibold heading text-sm">Incident</div><div class="text-xs text-white/60">Accurate CI data → faster resolution</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔍</div><div class="font-semibold heading text-sm">Problem</div><div class="text-xs text-white/60">Root cause via CMDB relationships</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔄</div><div class="font-semibold heading text-sm">Change</div><div class="text-xs text-white/60">Impact analysis via CI relationships</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">📋</div><div class="font-semibold heading text-sm">Service Request</div><div class="text-xs text-white/60">Links requests to assets</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🚀</div><div class="font-semibold heading text-sm">Release</div><div class="text-xs text-white/60">Coordinates by CI dependencies</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">📦</div><div class="font-semibold heading text-sm">Asset</div><div class="text-xs text-white/60">Trusted, up-to-date CI info</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Every ITSM table has a <span class="mono text-amber-400">cmdb_ci</span> reference field — and now it <em>actually means something</em>.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">ITSM lives or dies on CMDB quality.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 16: ITAM ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-emerald">Powers ITAM</span></div>
+        <h1 class="hook anim-2 mb-6">CMDB Powers <span class="gradient-text">ITAM</span> 💰</h1>
+
+        <div class="grid md:grid-cols-2 gap-4 anim-3">
+          <div class="concept-card"><div class="text-2xl mb-1">📊</div><div class="font-semibold heading text-sm mb-1">Accurate Asset Tracking</div><div class="text-xs text-white/60">Cradle-to-grave lifecycle visibility</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🛡️</div><div class="font-semibold heading text-sm mb-1">Improved Risk Management</div><div class="text-xs text-white/60">Asset dependency visibility</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔁</div><div class="font-semibold heading text-sm mb-1">Auto Reconciliation</div><div class="text-xs text-white/60">Inventory vs. Discovery data</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">📋</div><div class="font-semibold heading text-sm mb-1">Audit-Ready Records</div><div class="text-xs text-white/60">Enhanced compliance</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔗</div><div class="font-semibold heading text-sm mb-1">ITSM/Change Integration</div><div class="text-xs text-white/60">Streamlined workflows</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">💵</div><div class="font-semibold heading text-sm mb-1">Cost Optimization</div><div class="text-xs text-white/60">Right resource allocation</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Like a <span class="mono text-amber-400">cost</span> field that actually rolls up correctly — because every CI has a real owner.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">ITAM saves money — but only if CMDB is clean.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 17: ITOM ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-cyan">Powers ITOM</span></div>
+        <h1 class="hook anim-2 mb-6">CMDB Powers <span class="gradient-text">ITOM</span> 🗼</h1>
+
+        <div class="grid md:grid-cols-2 gap-4 anim-3">
+          <div class="concept-card"><div class="text-2xl mb-1">📡</div><div class="font-semibold heading text-sm mb-1">Proactive Monitoring</div><div class="text-xs text-white/60">Detects issues before users notice</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🎯</div><div class="font-semibold heading text-sm mb-1">Event Correlation</div><div class="text-xs text-white/60">Connects events to CIs</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">📈</div><div class="font-semibold heading text-sm mb-1">Capacity Planning</div><div class="text-xs text-white/60">Real utilization data</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔍</div><div class="font-semibold heading text-sm mb-1">Root Cause Analysis</div><div class="text-xs text-white/60">From CMDB relationships</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔄</div><div class="font-semibold heading text-sm mb-1">Change Impact</div><div class="text-xs text-white/60">Predict the blast radius</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">♾️</div><div class="font-semibold heading text-sm mb-1">Service Continuity</div><div class="text-xs text-white/60">Detailed config insights</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">It's like a Business Rule that fires <em>only when relevant</em> — because it understands context.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">ITOM = eyes and ears. CMDB = the brain.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 18: SecOps ============= -->
+    <div class="slide" data-section="Act 3 — Why CMDB?">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-coral">Powers SecOps</span></div>
+        <h1 class="hook anim-2 mb-6">CMDB Powers <span class="gradient-text">SecOps</span> 🛡️</h1>
+
+        <div class="grid md:grid-cols-2 gap-4 anim-3">
+          <div class="concept-card"><div class="text-2xl mb-1">🚨</div><div class="font-semibold heading text-sm mb-1">Incident Response</div><div class="text-xs text-white/60">Accurate asset data for triage</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🩹</div><div class="font-semibold heading text-sm mb-1">Vulnerability Mgmt</div><div class="text-xs text-white/60">CI relationships → smart fixes</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🎯</div><div class="font-semibold heading text-sm mb-1">Threat Detection</div><div class="text-xs text-white/60">Correlates assets & risks</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">📋</div><div class="font-semibold heading text-sm mb-1">Compliance Audits</div><div class="text-xs text-white/60">Automated reporting</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">⚠️</div><div class="font-semibold heading text-sm mb-1">Risk Assessment</div><div class="text-xs text-white/60">Up-to-date config status</div></div>
+          <div class="concept-card"><div class="text-2xl mb-1">🔗</div><div class="font-semibold heading text-sm mb-1">Lifecycle Integration</div><div class="text-xs text-white/60">Security in asset workflows</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Like an <span class="mono text-amber-400">impact</span> field that's <em>actually accurate</em> — so SLA escalations route correctly.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Without CMDB, every vulnerability looks equally scary. With CMDB, you fix the <strong>right one first</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 19: Blueprint ============= -->
+    <div class="slide" data-section="Act 4 — Defining Goals">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">🎬 Act 4 · Defining Goals</span></div>
+        <h1 class="hook anim-2 mb-6">The <span class="gradient-text">Blueprint Moment</span> 🏗️</h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"You wouldn't build a house without blueprints. Don't build a CMDB without goals."</p>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-4">
+          <div class="concept-card">
+            <div class="text-4xl mb-2">🏠</div>
+            <div class="font-bold heading text-amber-400 mb-2">Like Building a House</div>
+            <p class="text-sm text-white/80">Skip blueprints → walls with no doors, rooms that don't connect. Get it right → every CI is a brick in the right place.</p>
+          </div>
+          <div class="concept-card">
+            <div class="text-4xl mb-2">🏙️</div>
+            <div class="font-bold heading text-cyan-400 mb-2">Like Building a City</div>
+            <p class="text-sm text-white/80">Skip the map → streets to nowhere, services no one finds. Get it right → every CI has an address, a purpose, a role.</p>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Plan first. Build second. Always.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 20: 8 DO's ============= -->
+    <div class="slide" data-section="Act 4 — Defining Goals">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-emerald">The DO's ✅</span></div>
+        <h1 class="hook anim-2 mb-5">The 8 Rules of <span class="gradient-text">Good CMDB Goals</span></h1>
+
+        <div class="grid md:grid-cols-4 gap-3 anim-3">
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 1</div><div class="font-semibold heading text-sm mb-1">Tie to a Process</div><div class="text-xs text-white/60">Not "improve data" — say "enable Change to trust CI data by Q2"</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 2</div><div class="font-semibold heading text-sm mb-1">MVP First</div><div class="text-xs text-white/60">Top 20 services, not all 2,000</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 3</div><div class="font-semibold heading text-sm mb-1">Use SMART</div><div class="text-xs text-white/60">"90% Windows servers in 6 months"</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 4</div><div class="font-semibold heading text-sm mb-1">Anchor to Services</div><div class="text-xs text-white/60">"Help VR prioritize by criticality"</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 5</div><div class="font-semibold heading text-sm mb-1">Define Scope</div><div class="text-xs text-white/60">What's in, what's out — in writing</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 6</div><div class="font-semibold heading text-sm mb-1">Link to Metrics</div><div class="text-xs text-white/60">Coverage %, reconciliation %, MTTR</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 7</div><div class="font-semibold heading text-sm mb-1">Quick Wins + Long-Term</div><div class="text-xs text-white/60">90-day wins + multi-year foundation</div></div>
+          <div class="concept-card"><div class="text-xs text-cyan-400 font-semibold mb-1">RULE 8</div><div class="font-semibold heading text-sm mb-1">Tech → Business Talk</div><div class="text-xs text-white/60">"Reduce MTTR 15%" beats "populate attrs"</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Like writing user stories. <em>"As a Change Manager, I want trusted CI data so I can assess risk."</em> Not just: <em>"Build the CMDB."</em></span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Goals must be <strong>process-bound, measurable, and business-anchored</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 21: 10 Deadly Sins ============= -->
+    <div class="slide" data-section="Act 4 — Defining Goals">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-coral">The DON'Ts ❌</span></div>
+        <h1 class="hook anim-2 mb-5">The 10 <span class="text-red-400">Deadly Sins</span> of CMDB</h1>
+
+        <div class="grid md:grid-cols-5 gap-3 anim-3 mb-4">
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 1</div><div class="text-sm font-semibold heading mt-1">Lift-and-Shift Junk</div><div class="text-xs text-white/60 mt-1">Copying old garbage</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 2</div><div class="text-sm font-semibold heading mt-1">Reinvent the Wheel</div><div class="text-xs text-white/60 mt-1">Custom u_ tables</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 3</div><div class="text-sm font-semibold heading mt-1">Kitchen Sink</div><div class="text-xs text-white/60 mt-1">Dump everything in</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 4</div><div class="text-sm font-semibold heading mt-1">Attributes Gone Wild</div><div class="text-xs text-white/60 mt-1">200 attrs "just in case"</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 5</div><div class="text-sm font-semibold heading mt-1">Process-Free Wonderland</div><div class="text-xs text-white/60 mt-1">No ITSM/ITAM/ITOM tie-in</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 6</div><div class="text-sm font-semibold heading mt-1">Discovery = Magic</div><div class="text-xs text-white/60 mt-1">Auto-discovery isn't enough</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 7</div><div class="text-sm font-semibold heading mt-1">Single Source Myth</div><div class="text-xs text-white/60 mt-1">Cram all data into CMDB</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 8</div><div class="text-sm font-semibold heading mt-1">Boil the Ocean</div><div class="text-xs text-white/60 mt-1">Big bang = big fail</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 9</div><div class="text-sm font-semibold heading mt-1">Orphan CIs</div><div class="text-xs text-white/60 mt-1">No owners, no governance</div></div>
+          <div class="concept-card border-red-500/20"><div class="text-xs text-red-400 font-semibold">SIN 10</div><div class="text-sm font-semibold heading mt-1">Dashboards on Garbage</div><div class="text-xs text-white/60 mt-1">Pretty charts, bad data</div></div>
+        </div>
+
+        <div class="analogy-box anim-4">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Like writing 5,000 lines of code with no comments, no tests, no owner — then building a dashboard on top. It works… until it doesn't.</span>
+        </div>
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Avoid these → you're ahead of <strong>80% of CMDB implementations</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 22: MVP Mindset ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-cyan">🎬 Act 5 · Process & Scoping</span></div>
+        <h1 class="hook anim-2 mb-6">Time to <span class="gradient-text">Build!</span> 🏗️</h1>
+        <p class="anim-3 text-xl text-white/70 mb-8 italic">"Build a village before you build a metropolis."</p>
+
+        <div class="anim-4 glass p-6 mb-5">
+          <div class="text-sm text-white/70 mb-4 text-center">Throughout the next slides, every CI class is tagged with one of these scope labels:</div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="text-center p-4 rounded-xl" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);">
+              <div class="text-3xl mb-1">✅</div>
+              <div class="text-emerald-400 font-bold heading">YES</div>
+              <div class="text-xs text-white/60 mt-1">Must-have in MVP</div>
+            </div>
+            <div class="text-center p-4 rounded-xl" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);">
+              <div class="text-3xl mb-1">🟡</div>
+              <div class="text-amber-400 font-bold heading">SELECTIVE</div>
+              <div class="text-xs text-white/60 mt-1">Include if critical process needs it</div>
+            </div>
+            <div class="text-center p-4 rounded-xl" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
+              <div class="text-3xl mb-1">⚪</div>
+              <div class="text-white/60 font-bold heading">OPTIONAL</div>
+              <div class="text-xs text-white/60 mt-1">Nice to have later</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">MVP = the <strong>smallest CMDB</strong> that actually delivers business value.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 23: Common Data ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-cyan">Foundation Layer</span></div>
+        <h1 class="hook anim-2 mb-3">Common Data 🧱 <span class="gradient-text">The Foundation Bricks</span></h1>
+        <p class="anim-3 text-sm text-white/70 mb-5">Shared data used across the entire ServiceNow AI Platform. Get this right or everything else breaks.</p>
+
+        <div class="anim-4">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Why It Matters</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">core_company</td><td class="scope-yes">✅ Yes</td><td>Supplier & vendor info</td><td>ERP/Procurement</td></tr>
+              <tr><td class="mono text-cyan-400">cmn_department</td><td class="scope-yes">✅ Yes</td><td>Business lines</td><td>HR/AD</td></tr>
+              <tr><td class="mono text-cyan-400">cmn_location</td><td class="scope-yes">✅ Yes</td><td>Routing context</td><td>HR/Facilities</td></tr>
+              <tr><td class="mono text-cyan-400">sys_user</td><td class="scope-yes">✅ Yes</td><td>CI ownership</td><td>HR/AD</td></tr>
+              <tr><td class="mono text-cyan-400">sys_user_group</td><td class="scope-yes">✅ Yes</td><td>Assignment routing</td><td>HR/AD</td></tr>
+              <tr><td class="mono text-cyan-400">cmn_cost_center</td><td class="scope-opt">⚪ Optional</td><td>Cost allocation</td><td>Finance</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_model</td><td class="scope-sel">🟡 Selective</td><td>Product lifecycle</td><td>Procurement</td></tr>
+              <tr><td class="mono text-cyan-400">ast_contract</td><td class="scope-sel">🟡 Selective</td><td>Warranties, licenses</td><td>Procurement/Legal</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Get this wrong → every form, every assignment rule, every report breaks.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 24: ITSM Big Four ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-cyan">ITSM Focus</span></div>
+        <h1 class="hook anim-2 mb-4">The <span class="gradient-text">Big Four</span> ITSM Processes</h1>
+
+        <div class="grid md:grid-cols-2 gap-4 anim-3">
+          <div class="concept-card">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="text-2xl">🚨</div>
+              <div class="font-bold heading">Incident</div>
+            </div>
+            <div class="text-xs text-white/80 mb-2">Auto-classify, prioritize by service criticality.</div>
+            <div class="flex flex-wrap gap-1">
+              <span class="badge badge-emerald text-[10px]">95% SLA</span>
+              <span class="badge badge-emerald text-[10px]">MTTR &lt; 4h</span>
+              <span class="badge badge-emerald text-[10px]">30-40% auto-resolved</span>
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="text-2xl">🔍</div>
+              <div class="font-bold heading">Problem</div>
+            </div>
+            <div class="text-xs text-white/80 mb-2">Correlate recurring incidents to CIs. Maintain KEDB.</div>
+            <div class="flex flex-wrap gap-1">
+              <span class="badge badge-emerald text-[10px]">20-30% fewer repeats</span>
+              <span class="badge badge-emerald text-[10px]">50% proactive</span>
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="text-2xl">🔄</div>
+              <div class="font-bold heading">Change</div>
+            </div>
+            <div class="text-xs text-white/80 mb-2">Risk assess via CMDB. Automate low-risk approvals.</div>
+            <div class="flex flex-wrap gap-1">
+              <span class="badge badge-emerald text-[10px]">90% impact-assessed</span>
+              <span class="badge badge-emerald text-[10px]">70% auto-approved</span>
+              <span class="badge badge-emerald text-[10px]">&lt;5% failed</span>
+            </div>
+          </div>
+          <div class="concept-card">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="text-2xl">📋</div>
+              <div class="font-bold heading">Service Request</div>
+            </div>
+            <div class="text-xs text-white/80 mb-2">Catalog tied to services. Route by CI ownership.</div>
+            <div class="flex flex-wrap gap-1">
+              <span class="badge badge-emerald text-[10px]">70-80% auto-fulfilled</span>
+              <span class="badge badge-emerald text-[10px]">90%+ correct routing</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-4">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Every Incident form's CI field should actually <em>tell you something useful</em> — that's the dream.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 25: ITSM MVP ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-cyan">ITSM MVP Scope</span></div>
+        <h1 class="hook anim-2 mb-4">ITSM <span class="gradient-text">MVP CI Classes</span></h1>
+
+        <div class="anim-3">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Rationale</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">cmdb_ci_business_app</td><td class="scope-yes">✅ Yes</td><td>Anchor for ITSM</td><td>APM / Manual</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_auto</td><td class="scope-yes">✅ Yes</td><td>Service Instance context</td><td>Service Mapping</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service</td><td class="scope-yes">✅ Yes</td><td>Business-facing service view</td><td>Manual</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_server</td><td class="scope-yes">✅ Yes</td><td>Foundation for I/P/C</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_db_instance</td><td class="scope-yes">✅ Yes</td><td>Backend dependency</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_computer</td><td class="scope-yes">✅ Yes</td><td>Help desk incidents</td><td>SCCM / Endpoint</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_vm_instance</td><td class="scope-sel">🟡 Selective</td><td>Compute infra impact</td><td>Cloud APIs</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_netgear</td><td class="scope-sel">🟡 Selective</td><td>Network impact analysis</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_lb</td><td class="scope-opt">⚪ Optional</td><td>Routing dependencies</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_firewall</td><td class="scope-opt">⚪ Optional</td><td>Security device impact</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_storage_device</td><td class="scope-opt">⚪ Optional</td><td>App & DB stability</td><td>Discovery</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_appl (Middleware)</td><td class="scope-opt">⚪ Optional</td><td>App tier dependencies</td><td>Discovery / SM</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="takeaway-box anim-4">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Start with what shows up on Incident, Change, and Problem forms. Expand later.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 26: ITAM HAM SAM ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-emerald">The Money Side</span></div>
+        <h1 class="hook anim-2 mb-4">ITAM · HAM · SAM <span class="gradient-text">💰</span></h1>
+        <p class="anim-3 text-lg text-white/70 mb-5 italic">If ITSM keeps the lights on, ITAM makes sure you're not overpaying for them.</p>
+
+        <div class="grid md:grid-cols-3 gap-4 anim-4">
+          <div class="concept-card">
+            <div class="text-3xl mb-2">📦</div>
+            <div class="font-bold heading text-emerald-400 mb-2">ITAM</div>
+            <div class="text-xs text-white/80 mb-2">General asset management.</div>
+            <ul class="text-xs text-white/70 space-y-1">
+              <li>• Control & visibility</li>
+              <li>• Compliance & risk reduction</li>
+              <li>• Cost optimization</li>
+              <li>• Service integration</li>
+              <li>• Sustainability</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="text-3xl mb-2">🖥️</div>
+            <div class="font-bold heading text-cyan-400 mb-2">HAM (Hardware)</div>
+            <div class="text-xs text-white/80 mb-2">Physical asset lifecycle.</div>
+            <ul class="text-xs text-white/70 space-y-1">
+              <li>• Laptops, servers, network</li>
+              <li>• Warranty & disposal</li>
+              <li>• Reclaim unused devices</li>
+              <li>• MTBF & TCO tracking</li>
+              <li>• Secure retirement</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="text-3xl mb-2">💿</div>
+            <div class="font-bold heading text-amber-400 mb-2">SAM (Software)</div>
+            <div class="text-xs text-white/80 mb-2">License & subscription mgmt.</div>
+            <ul class="text-xs text-white/70 space-y-1">
+              <li>• Normalize software models</li>
+              <li>• Reconcile entitlements</li>
+              <li>• Reclaim unused licenses</li>
+              <li>• Manage SaaS sprawl</li>
+              <li>• Audit readiness</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">ITAM is the <em>audit log</em> for IT spend. Without CMDB you're guessing. With CMDB you're proving.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 27: ITAM MVP ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-emerald">ITAM/HAM/SAM MVP Scope</span></div>
+        <h1 class="hook anim-2 mb-4">ITAM <span class="gradient-text">MVP CI Classes</span></h1>
+
+        <div class="anim-3">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Rationale</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service</td><td class="scope-yes">✅ Yes</td><td>Tie assets to service impact</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_computer</td><td class="scope-yes">✅ Yes</td><td>Laptops & desktops — core HAM</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_server</td><td class="scope-yes">✅ Yes</td><td>Servers — core HAM</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_spkg</td><td class="scope-yes">✅ Yes</td><td>Installed software — baseline SAM</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_software_product_model</td><td class="scope-yes">✅ Yes</td><td>Normalized software catalog</td></tr>
+              <tr><td class="mono text-cyan-400">alm_license</td><td class="scope-yes">✅ Yes</td><td>License entitlements</td></tr>
+              <tr><td class="mono text-cyan-400">samp_sw_subscription</td><td class="scope-yes">✅ Yes</td><td>SaaS subs (O365, Salesforce…)</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_netgear</td><td class="scope-sel">🟡 Selective</td><td>Routers/switches/firewalls</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_storage_device</td><td class="scope-opt">⚪ Optional</td><td>SAN/NAS — high value</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_handheld_computing</td><td class="scope-opt">⚪ Optional</td><td>Phones/tablets if tracked</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_peripheral</td><td class="scope-opt">⚪ Optional</td><td>Printers/monitors with warranty</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_cloud_resource</td><td class="scope-opt">⚪ Optional</td><td>Cloud cost mgmt growing fast</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="takeaway-box anim-4">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Start with what <strong>costs you money</strong> and what <strong>gets audited</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 28: ITOM Watchtower ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-cyan">ITOM Focus</span></div>
+        <h1 class="hook anim-2 mb-4">ITOM: <span class="gradient-text">The Watchtower</span> 🗼</h1>
+        <p class="anim-3 text-lg text-white/70 mb-5 italic">The eyes and ears of your IT city.</p>
+
+        <div class="grid md:grid-cols-3 gap-3 anim-4">
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">📐 Service Modeling</div>
+            <div class="text-xs text-white/70 mb-2">Map services with dependencies; keep ownership fresh.</div>
+            <span class="badge badge-emerald text-[10px]">≥95% Tier-1 mapped</span>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">📡 Monitoring Strategy</div>
+            <div class="text-xs text-white/70 mb-2">White-box + black-box; right-size thresholds.</div>
+            <span class="badge badge-emerald text-[10px]">≥90% coverage</span>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">🔇 Alert Hygiene</div>
+            <div class="text-xs text-white/70 mb-2">Dedupe, suppress, correlate via topology.</div>
+            <span class="badge badge-emerald text-[10px]">≥60% noise reduction</span>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">🎯 Event Correlation</div>
+            <div class="text-xs text-white/70 mb-2">Topology-driven correlation + RCA.</div>
+            <span class="badge badge-emerald text-[10px]">≥70% auto-correlated</span>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">🤖 Incident Automation</div>
+            <div class="text-xs text-white/70 mb-2">Enrich with runbooks, owners, changes.</div>
+            <span class="badge badge-emerald text-[10px]">MTTA ≤ 5 min</span>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-cyan-400 mb-2">⚙️ Remediation</div>
+            <div class="text-xs text-white/70 mb-2">Standard runbooks; safe pre-approved actions.</div>
+            <span class="badge badge-emerald text-[10px]">≥30% auto-remediated</span>
+          </div>
+        </div>
+
+        <div class="analogy-box anim-5">
+          <span class="text-cyan-400 font-semibold">🔗 Dev Analogy:</span>
+          <span class="text-white/90">Without CMDB → 500 alerts at 3 AM. With CMDB → 1 alert: <em>"Payment Service down — here's the exact CI."</em></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 29: ITOM MVP ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-cyan">ITOM MVP Scope</span></div>
+        <h1 class="hook anim-2 mb-4">ITOM <span class="gradient-text">MVP CI Classes</span></h1>
+
+        <div class="anim-3">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Rationale</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">cmdb_ci_query_based_service</td><td class="scope-yes">✅ Yes</td><td>Dynamic CI Groups for infra services</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_auto</td><td class="scope-yes">✅ Yes</td><td>Application Service (runtime grouping)</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_server</td><td class="scope-yes">✅ Yes</td><td>Core infra anchor</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_vm_instance</td><td class="scope-yes">✅ Yes</td><td>VMs — critical for event correlation</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_database_instance</td><td class="scope-yes">✅ Yes</td><td>Backend dependency for services</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_appl (Middleware)</td><td class="scope-yes">✅ Yes</td><td>App tier dependencies</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_lb</td><td class="scope-yes">✅ Yes</td><td>Load balancer — availability critical</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_netgear</td><td class="scope-yes">✅ Yes</td><td>Connectivity backbone</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_cloud_*</td><td class="scope-yes">✅ Yes</td><td>Hybrid cloud impact</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_business_app</td><td class="scope-opt">⚪ Optional</td><td>Anchor for service routing</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_business</td><td class="scope-opt">⚪ Optional</td><td>Business service view</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_technical</td><td class="scope-opt">⚪ Optional</td><td>Tech services (DNS/AD)</td></tr>
+              <tr><td class="mono text-cyan-400">service_offering</td><td class="scope-opt">⚪ Optional</td><td>Criticality for prioritization</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="takeaway-box anim-4">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">ITOM needs <strong>more infrastructure CIs</strong> than ITSM. Plan accordingly.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 30: SecOps Guard Tower ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-coral">SecOps Focus</span></div>
+        <h1 class="hook anim-2 mb-4">SecOps & VR: <span class="gradient-text">The Guard Tower</span> 🛡️</h1>
+        <p class="anim-3 text-lg text-white/70 mb-5 italic">Without CMDB, every vulnerability looks the same.</p>
+
+        <div class="grid md:grid-cols-2 gap-3 anim-4">
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">🚨 Incident Enrichment</div>
+            <div class="text-xs text-white/70">Auto-enrich with CI, service, owner data → reduce MTTD/MTTR.</div>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">🎯 Prioritization</div>
+            <div class="text-xs text-white/70">By business criticality + exposure, not just severity.</div>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">⚠️ Risk-Based VR Priority</div>
+            <div class="text-xs text-white/70">CVSS + business context for smarter remediation.</div>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">🔁 Closed-Loop Remediation</div>
+            <div class="text-xs text-white/70">VR ↔ Change ↔ ITSM workflows tied together.</div>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">🤝 Cross-Team Governance</div>
+            <div class="text-xs text-white/70">Shared accountability across SecOps, Ops, Asset/Config.</div>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-sm text-red-400 mb-1">📋 Regulatory Readiness</div>
+            <div class="text-xs text-white/70">Track exceptions, waivers, SLAs for audits.</div>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">With CMDB, you know <em>"this CVE is on our production payroll server — fix it NOW."</em></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 31: SecOps MVP ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-coral">SecOps/VR MVP Scope</span></div>
+        <h1 class="hook anim-2 mb-4">SecOps & VR <span class="gradient-text">MVP CI Classes</span></h1>
+
+        <div class="anim-3">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Rationale</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">cmdb_ci_server</td><td class="scope-yes">✅ Yes</td><td>Core attack surface; hosts vulns</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_computer</td><td class="scope-yes">✅ Yes</td><td>Endpoints — primary infection source</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_network</td><td class="scope-yes">✅ Yes</td><td>Firewalls/routers/switches — lateral movement</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_database_instance</td><td class="scope-yes">✅ Yes</td><td>High-value attack targets</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_appl</td><td class="scope-sel">🟡 Selective</td><td>App context for vulnerabilities</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_cloud_resource</td><td class="scope-sel">🟡 Selective</td><td>Ephemeral assets, misconfig risks</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_middleware</td><td class="scope-opt">⚪ Optional</td><td>App tier dependencies</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="takeaway-box anim-4">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Cover the <strong>attack surface first</strong> — servers, endpoints, network, databases.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 32: Service Aware ============= -->
+    <div class="slide" data-section="Act 5 — Process & Scoping">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-3"><span class="badge badge-purple">Service-Aware Layer</span></div>
+        <h1 class="hook anim-2 mb-3">Going <span class="gradient-text">Service-Aware</span> 🎯</h1>
+        <p class="anim-3 text-sm text-white/70 mb-4">The crown jewel — built only on a strong foundation.</p>
+
+        <div class="anim-4 mb-3">
+          <table class="scope-table">
+            <thead><tr><th>CI Class</th><th>Scope</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-cyan-400">cmdb_ci_business_app</td><td class="scope-opt">⚪ Optional</td><td>Business impact scoring</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_business</td><td class="scope-opt">⚪ Optional</td><td>Customer-facing services</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_technical</td><td class="scope-opt">⚪ Optional</td><td>Infra services (DNS, AD)</td></tr>
+              <tr><td class="mono text-cyan-400">service_offering</td><td class="scope-opt">⚪ Optional</td><td>SLAs and commitments</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_query_based_service</td><td class="scope-opt">⚪ Optional</td><td>Auto-grouping CIs (Dynamic CI Groups)</td></tr>
+              <tr><td class="mono text-cyan-400">cmdb_ci_service_auto</td><td class="scope-opt">⚪ Optional</td><td>Application Service (runtime)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="concept-card border-amber-500/40 anim-5" style="background:rgba(245,158,11,0.06);">
+          <div class="font-bold heading text-amber-400 mb-2">⚠️ Two Critical Rules</div>
+          <ul class="text-sm text-white/85 space-y-1">
+            <li><strong>1.</strong> CSDM Service entities can be defined <em>without</em> populating Application Service Instances.</li>
+            <li><strong>2.</strong> <strong>Don't service-map until Discovery is rock-solid.</strong> Mapping on bad data = mapping garbage.</li>
+          </ul>
+        </div>
+
+        <div class="takeaway-box">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Service-awareness = <strong>crown jewel</strong> on a strong foundation.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 33: Alex's Transformation ============= -->
+    <div class="slide" data-section="Epilogue">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-emerald">🎬 Epilogue</span></div>
+        <h1 class="hook anim-2 mb-6">Alex's <span class="gradient-text">Transformation</span> ✨</h1>
+
+        <div class="grid md:grid-cols-2 gap-5 anim-3 mb-5">
+          <div class="concept-card border-red-500/30">
+            <div class="text-xs text-red-400 uppercase font-semibold mb-2">😰 Three Months Ago</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Drowning in 200K dirty CIs</li>
+              <li>• No owners, no relationships</li>
+              <li>• Constant firefighting</li>
+              <li>• "Fix everything" pressure</li>
+            </ul>
+          </div>
+          <div class="concept-card border-emerald-500/30">
+            <div class="text-xs text-emerald-400 uppercase font-semibold mb-2">😎 Today</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Clean Common Data foundation</li>
+              <li>• Top 20 services mapped</li>
+              <li>• Real owners on every CI</li>
+              <li>• Change Managers using CMDB for risk</li>
+              <li>• SecOps prioritizing by impact</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="anim-4 glass p-6 text-center">
+          <div class="text-2xl mb-3">💬</div>
+          <p class="text-lg text-white/90 italic">"I stopped trying to fix everything. I built the <span class="text-amber-400 font-semibold">right things</span>, in the <span class="text-cyan-400 font-semibold">right order</span>, with the <span class="text-emerald-400 font-semibold">right people</span>."</p>
+          <div class="text-xs text-white/60 mt-2">— Alex, ServiceNow Developer</div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">That's the CMDB story. That's <strong>your story</strong> now too.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 34: Toolbox ============= -->
+    <div class="slide" data-section="Epilogue">
+      <div class="max-w-5xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-cyan">Resources</span></div>
+        <h1 class="hook anim-2 mb-6">Your <span class="gradient-text">Toolbox</span> 🧰</h1>
+        <p class="anim-3 text-lg text-white/70 mb-6 italic">Don't reinvent — stand on proven NowCreate playbooks.</p>
+
+        <div class="grid md:grid-cols-2 gap-4 anim-4">
+          <div class="concept-card">
+            <div class="font-bold heading text-cyan-400 mb-2">📂 CMDB</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Project Workshop</li>
+              <li>• Process Guide (with RACI)</li>
+              <li>• Governance</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-amber-400 mb-2">🌟 CSDM</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• CSDM Whitepaper</li>
+              <li>• CSDM Overview (Entities & Relationships)</li>
+              <li>• CSDM Data Model Example</li>
+              <li>• Service Operations Sequencing (ITSM+ITOM)</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-emerald-400 mb-2">🔍 Discovery</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Discovery Process Guide</li>
+              <li>• Kickoff Presentation</li>
+              <li>• Project Workshop (Zero to Operationalization)</li>
+            </ul>
+          </div>
+          <div class="concept-card">
+            <div class="font-bold heading text-purple-400 mb-2">🗺️ Service Mapping</div>
+            <ul class="text-sm text-white/80 space-y-1">
+              <li>• Service Mapping Process Guide</li>
+              <li>• PreWorkshop Readiness Kickoff</li>
+              <li>• Workshop Presentation</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="takeaway-box anim-5">
+          <span class="text-amber-400 font-semibold">💡 Takeaway:</span>
+          <span class="text-white/90">Don't reinvent. Stand on <strong>proven playbooks</strong>.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 35: Golden Rules ============= -->
+    <div class="slide" data-section="Epilogue">
+      <div class="max-w-6xl mx-auto w-full">
+        <div class="anim-1 mb-4"><span class="badge badge-amber">The 7 Golden Rules</span></div>
+        <h1 class="hook anim-2 mb-6">The <span class="gradient-text">7 Golden Rules</span> to Remember 🏆</h1>
+
+        <div class="grid md:grid-cols-2 gap-3 anim-3">
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🏙️</div><div><div class="text-xs text-amber-400 font-semibold">RULE 1</div><div class="font-semibold heading">CMDB is the city, not the buildings.</div><div class="text-xs text-white/60">It connects everything.</div></div></div>
+          </div>
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🎯</div><div><div class="text-xs text-amber-400 font-semibold">RULE 2</div><div class="font-semibold heading">Start with WHY.</div><div class="text-xs text-white/60">Every CI must serve a process.</div></div></div>
+          </div>
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🚦</div><div><div class="text-xs text-amber-400 font-semibold">RULE 3</div><div class="font-semibold heading">Use the Traffic Light Rule.</div><div class="text-xs text-white/60">Green / Yellow / Red.</div></div></div>
+          </div>
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🏗️</div><div><div class="text-xs text-amber-400 font-semibold">RULE 4</div><div class="font-semibold heading">MVP first, perfection never.</div><div class="text-xs text-white/60">Build incrementally.</div></div></div>
+          </div>
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🌞</div><div><div class="text-xs text-amber-400 font-semibold">RULE 5</div><div class="font-semibold heading">Service-aware = superpower.</div><div class="text-xs text-white/60">Always answer "is this part of a service?"</div></div></div>
+          </div>
+          <div class="concept-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">❌</div><div><div class="text-xs text-amber-400 font-semibold">RULE 6</div><div class="font-semibold heading">Avoid the 10 Deadly Sins.</div><div class="text-xs text-white/60">Especially Boil-the-Ocean.</div></div></div>
+          </div>
+          <div class="concept-card md:col-span-2" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);">
+            <div class="flex items-center gap-3"><div class="text-3xl">🤝</div><div><div class="text-xs text-amber-400 font-semibold">RULE 7</div><div class="font-semibold heading">Governance is forever.</div><div class="text-xs text-white/60">CMDB is a journey, not a project.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= SLIDE 36: The End ============= -->
+    <div class="slide" data-section="Epilogue">
+      <div class="text-center max-w-4xl mx-auto">
+        <div class="anim-1 mb-6"><span class="badge badge-emerald pulse">🎉 Chapter 1 Complete</span></div>
+        <h1 class="hook anim-2 mb-6">The End… <span class="gradient-text">and the Beginning</span> 🚀</h1>
+        <p class="anim-3 text-2xl text-white/80 mb-8 italic">"A CMDB is never <em>done</em>. But it can absolutely be <strong class="text-amber-400">useful</strong>. Aim for useful."</p>
+
+        <div class="anim-4 glass p-6 mb-6">
+          <div class="text-xs text-cyan-400 uppercase font-semibold mb-2">🔜 Coming Next</div>
+          <div class="text-2xl font-bold heading mb-1">Chapter 2: Map What Matters</div>
+          <div class="text-sm text-white/70">Defining the Who, What, and Where of Your Data.</div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center anim-5">
+          <button onclick="goToSlide(0)" class="btn-secondary">↻ Restart Chapter</button>
+          <button onclick="window.print()" class="btn-secondary">⬇ Print / Save PDF</button>
+          <button class="btn-primary" disabled style="opacity:0.6;cursor:not-allowed;">Continue to Chapter 2 →</button>
+        </div>
+
+        <p class="text-white/60 mt-8 italic">Welcome to the CMDB family. Let's build something great. 🌟</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Floating slide hint -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 text-[10px] text-white/40 flex items-center gap-3 px-4 py-2 rounded-full" style="background:rgba(15,15,26,0.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.08);">
+  <span>← → arrow keys</span>
+  <span>·</span>
+  <span>Space = next</span>
+  <span>·</span>
+  <span>Esc = menu</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  document.getElementById('totalSlides').textContent = totalSlides;
+
+  function updateSidebar() {
+    const container = document.getElementById('sidebarContent');
+    container.innerHTML = '';
+    let lastSection = '';
+    slides.forEach((slide, idx) => {
+      const section = slide.dataset.section || 'Section';
+      if (section !== lastSection) {
+        const sec = document.createElement('div');
+        sec.className = 'sidebar-section';
+        sec.textContent = section;
+        container.appendChild(sec);
+        lastSection = section;
+      }
+      const h = slide.querySelector('h1');
+      const title = h ? h.textContent.trim().slice(0, 50) : `Slide ${idx + 1}`;
+      const item = document.createElement('div');
+      item.className = 'sidebar-item' + (idx === current ? ' current' : '');
+      item.innerHTML = `<span class="mono text-[10px] text-white/40 mr-2">${String(idx + 1).padStart(2,'0')}</span>${title}`;
+      item.onclick = () => { goToSlide(idx); toggleSidebar(); };
+      container.appendChild(item);
+    });
+  }
+
+  function showSlide(n) {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === n) s.classList.add('active');
+      else if (i < n) s.classList.add('prev');
+    });
+    current = n;
+    document.getElementById('currentSlide').textContent = n + 1;
+    document.getElementById('progressBar').style.width = ((n + 1) / totalSlides * 100) + '%';
+    const section = slides[n].dataset.section || 'Section';
+    document.getElementById('sectionBadge').textContent = section;
+    updateSidebar();
+  }
+
+  function nextSlide() { if (current < totalSlides - 1) showSlide(current + 1); }
+  function prevSlide() { if (current > 0) showSlide(current - 1); }
+  function goToSlide(n) { showSlide(n); }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Escape') { toggleSidebar(); }
+  });
+
+  // Touch swipe
+  let touchStart = 0;
+  document.addEventListener('touchstart', e => touchStart = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const diff = touchStart - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+  });
+
+  updateSidebar();
+  showSlide(0);
+</script>
+
+</body>
+</html>
